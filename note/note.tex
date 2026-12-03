@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,cite}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+\newcommand{\noteauthor}{Chi Feng}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\perpv}{v^{\perp}}
+\title{\vspace{-2.5em}Square Detection in a 0--1 matrix is subcubic}
+\author{\noteauthor}
+\date{\vspace{-0.6em}4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Counting squares with four $1$-corners in an $n\times n$ 0--1 matrix takes deterministic time $O(n^{2.968})$ for axis-aligned squares and $O(n^{3.957})$ over all orientations. In March 2026, Dudek et al.\ wrote of $O(n^3)$ enumeration for \emph{Square Detection} that ``no faster algorithm is known''. In June, Pr\r{u}\v{s}a et al.~\cite{PWX} cut the axis-aligned decision bound by a factor of $\sqrt{\log n}$. GPT-6.2 Astra found both reductions to counting 4-hypercliques in 3-uniform hypergraphs. Subquartic bounds in three November 2026 preprints give polynomial savings. Both exponents follow from Chan et al.~\cite{CIMY}.
+\end{abstract}
+
+Write $[n]=\{0,\dots,n-1\}$, extend $M\in\{0,1\}^{n\times n}$ by zero outside $[n]^2$, and call a cell $(i,j)$ \emph{occupied} if $M(i,j)=1$.
+An \emph{axis-aligned square} is a triple $(i,j,k)$ with $k\ge1$ and
+$M(i,j)=M(i,j+k)=M(i+k,j+k)=M(i+k,j)=1$.
+\emph{Square Detection} asks whether such a triple exists. Pr\r{u}\v{s}a, Wehar, and Xu~\cite{PWX} decide it in $O(n^3/\sqrt{\log n})$ time.
+Adam Polak communicated the problem to Dudek et al.\ \cite[Problem~6.1]{DFG}, whose reduction from four-term arithmetic progression (4-AP) detection rules out truly subcubic time under their 4-AP Hypothesis~\cite[Lemma~6.5]{DFG}.
+Fischer~\cite{F} and Alman et al.\ \cite{ALPPW} refuted that hypothesis via faster hyperclique algorithms.
+
+For a tuple $A=(A_1,\dots,A_4)$ of 0--1 arrays on $[m]^3$, write $x_{-t}$ for $x\in[m]^4$ without coordinate $t$, and put
+\[
+  H(A)=\sum_{x\in[m]^4}\prod_{t=1}^4 A_t[x_{-t}].
+\]
+Let $T(m)$ be the time to compute this sum on a word RAM with $\Theta(\log m)$-bit words.
+Chan et al.\ \cite[Problem~2.1, Theorem~2.8]{CIMY} give a deterministic $O(m^{3.957})$ algorithm, and Fischer~\cite[\S3]{F} obtains $O(m^{3.99999})$ using Strassen's matrix multiplication algorithm.
+On four disjoint copies of $[m]$, each $1$ in $A_t$ defines an edge on the three parts other than $t$. The resulting 3-uniform hypergraph has $H(A)$ 4-hypercliques, so Alman et al.\ \cite[Theorem~2]{ALPPW} give $T(m)\le m^{4-\varepsilon_4+o(1)}$ for some $\varepsilon_4>0$.
+
+\begin{theorem}
+For $m=\lceil(2n)^{1/4}\rceil^3=O(n^{3/4})$, counting axis-aligned squares in $M$ takes $O(T(m)+m^3)$ time. This is $O(n^{2.968})$ deterministically by \cite{CIMY} and $O(n^{3-\varepsilon})$ for some $\varepsilon>0$ by either \cite{F} or \cite{ALPPW}.
+\end{theorem}
+\begin{proof}
+I adapt the digit construction of Dudek et al.\ \cite[Lemmas~5.7, 5.9]{DFG} for $k$-AP Detection, where the parts have size $O(n^{2/k})$. For $u=(i,j,k)\in\Z^3$ put
+\[
+\begin{alignedat}{4}
+c_1(u)&=(i,j),    &\qquad c_2(u)&=(i,j+k),  &\qquad c_3(u)&=(i+k,j+k),  &\qquad c_4(u)&=(i+k,j),\\
+e_1&=(0,0,1),     &       e_2&=(0,-1,1),     &       e_3&=(-1,-1,1),      &       e_4&=(-1,0,1).
+\end{alignedat}
+\]
+Each corner map $c_t$ is linear with $c_t(e_t)=0$. Any three of the $e_t$ form a matrix of determinant $\pm1$.
+Put $B=\lceil(2n)^{1/4}\rceil$ and $N=B^4\ge2n$. Let $D_t$ be the set of $m=B^3$ integers in $[N]$ whose base-$B$ digit in position $t-1$ is zero. Define $\varphi\colon D_1\times\dots\times D_4\to(\Z/N)^3$ by $\varphi(x)=\sum_t x_t e_t$.
+
+To see that $\varphi$ is a bijection, group the digits by position to write $\varphi(x)=\sum_{p=0}^3 B^p E_p\delta_p$, where $E_p$ has columns $e_t$ for $t\ne p+1$ and $\delta_p$ lists the corresponding digits of the $x_t$ in position $p$. An integer lift $y$ of $\varphi(x)$ determines the digits in turn: at step $p$, the determinant condition gives $\delta_p=E_p^{-1}y\bmod B$ in $[B]^3$, and replacing $y$ by the integer quotient $(y-E_p\delta_p)/B$ gives the next lift modulo $B^{3-p}$. Four steps recover $x$, so $\varphi$ is injective, and both sets have $N^3$ elements.
+
+Extend $M$ by zero to $(\Z/N)^2$ and index each $D_t$ by $[m]$. Define $A_t[x_{-t}]=M(c_t(\varphi(x)))$ using $x_t=0$. Since $c_t(e_t)=0$, every $x_t$ gives the same entry. By bijectivity, $H(A)$ counts the triples $(i,j,k)\in(\Z/N)^3$ with all four corners occupied.
+
+For such a triple, let $i,j,i',j'\in[n]$ represent $i,j,i+k,j+k$. The differences $i'-i,j'-j$ lie in $[1-n,n-1]$ and both represent $k$ modulo $N\ge2n$, so they are equal. The $P$ occupied cells contribute once each at $k=0$. Each nonzero difference gives a square, and each of the $S$ squares $(i,j,h)$ occurs twice, at $(i,j,h)$ and $(i+h,j+h,-h)$ modulo $N$. Thus $H(A)=P+2S$ and $S=(H(A)-P)/2$. Each array takes $O(m^3)$ time to fill.
+\end{proof}
+
+\begin{theorem}
+Counting squares with four occupied corners, summed over all orientations, takes $O(T(n)+n^3)$ time, hence $O(n^{3.957})$ by \cite{CIMY}.
+\end{theorem}
+\begin{proof}
+Write $\perpv=(v_2,-v_1)$ for $v=(v_1,v_2)$. When each edge $v$ of a square is followed by $\perpv$, exactly one edge has $v_1\ge0$ and $v_2>0$. Its tail $p$ fixes the order $p,p+v,p+v+\perpv,p+\perpv$.
+For $(a,b,c,d)\in[n]^4$ define four points in (row, column) coordinates by
+\[ p=(a+d-b,\;a),\qquad q=(a+c-b,\;b),\qquad r=(c,\;b+d-c),\qquad s=(d,\;a+d-c). \]
+Then $q-p=(c-d,\,b-a)=:v$ and $r-q=s-p=\perpv$. Conversely, for an ordered square $p,q,r,s$ in $[n]^2$, the columns of $p,q$ give $a,b$ and the rows of $r,s$ give $c,d$.
+The factors $M(p)\,[b>a]$, $M(q)$, $M(r)\,[c\ge d]$, $M(s)$ omit $c,d,a,b$, respectively, so their product sums to $H(A)$ over $[n]^4$. The inequalities select one edge per square, hence the sum counts each square once.
+\end{proof}
+
+\noindent\textbf{Remarks.}
+I have not checked the proofs in the three hyperclique preprints. Both reductions matched brute force on all $512$ $3\times3$ matrices. The counts also agreed for Theorem~1 on $304$ random matrices with $n\le40$ and for Theorem~2 on the $301$ of these with $n\le24$. These tests say nothing about running time.
+A Lean~4 formalization with Mathlib verifies the two counting identities and that the four corners determine $(p,v)$ when $v_1\ge0$ and $v_2>0$, without formalizing running time.
+
+\smallskip
+\noindent\textbf{Credits.}
+I asked whether a $\Theta(n^4)$ solution to day~3 of Advent of Code 2026 was optimal. Claude (Anthropic, Opus~5.5, later Fable~5.2) consulted two other models. GPT-6.2 Astra (OpenAI) found the three November preprints~\cite{CIMY,F,ALPPW} and both reductions.
+Claude located Square Detection in Dudek et al.\ \cite[Problem~6.1]{DFG}, chose $N$ and the sets $D_t$, proved $H=P+2S$, and wrote the first draft of the proofs and the Lean formalization.
+GPT-6.2 Astra and Gemini~4 Neon (Google) reviewed the mathematics and then rewrote the prose.
+No human has checked the proofs line by line.
+
+
+\begin{thebibliography}{9}
+\bibitem{ALPPW} J.~Alman, B.~Li, N.~Pant, K.~Pratt, R.~Williams. Finding hypercliques faster than brute force. \href{https://arxiv.org/abs/2611.05082}{arXiv:2611.05082}, 2026.
+\bibitem{CIMY} T.~M.~Chan, R.~Itakura, Z.~Ma, Y.~Yu. The 3-uniform hyperclique hypothesis is false. \href{https://arxiv.org/abs/2611.06813}{arXiv:2611.06813}, 2026.
+\bibitem{DFG} B.~Dudek, N.~Fischer, G.~Gokaj, C.~Jin, M.~K\"unnemann, X.~Mao, M.~Red\v{z}i\'c. Classifying identities: subcubic distributivity checking and hardness from arithmetic progression detection. STOC 2026; \href{https://arxiv.org/abs/2603.28843}{arXiv:2603.28843}.
+\bibitem{F} N.~Fischer. The hyperclique hypothesis is false. \href{https://arxiv.org/abs/2611.03880}{arXiv:2611.03880}, 2026.
+\bibitem{PWX} D.~Pr\r{u}\v{s}a, M.~Wehar, C.~Xu. The Four Corners Problem Over Larger Alphabets. In \emph{Developments in Language Theory} (DLT 2026), LNCS 16578, Springer, 2026. \href{https://doi.org/10.1007/978-3-032-28404-4_22}{doi:10.1007/978-3-032-28404-4\_22}.
+\end{thebibliography}
+\end{document}
