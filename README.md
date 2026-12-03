@@ -22,6 +22,11 @@ theorem cornerSet_injective (w w' : ℤ × ℤ × ℤ × ℤ)
 
 The proofs cover these identities only. Nothing about running time is formalized.
 
+## Note
+
+- [note/note.pdf](note/note.pdf)
+- [note/note.tex](note/note.tex)
+
 ## Background
 
 Deciding whether `axisSquares n S` is nonempty is the Square Detection problem of Dudek, Fischer, Gokaj, Jin, Künnemann, Mao and Redžić ([arXiv:2603.28843](https://arxiv.org/abs/2603.28843), Problem 6.1). Algorithms that count 4-hypercliques in 3-uniform hypergraphs in subquartic time are in [arXiv:2611.06813](https://arxiv.org/abs/2611.06813), [arXiv:2611.03880](https://arxiv.org/abs/2611.03880) and [arXiv:2611.05082](https://arxiv.org/abs/2611.05082).
